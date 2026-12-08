@@ -155,15 +155,16 @@ function formatGenres(genreIds) {
 function getFavorites() {
     try {
         const raw = localStorage.getItem(favorit_Key);
-        return raw ? JSON.parse(raw) : [];
+        if (raw) {
+            return JSON.parse(raw);
+        }
     } catch {
-        try {
-            const try_raw = getMoviesFromJson(local_OCM_Favorites);
-            return try_raw ? JSON.parse(try_raw) : [];
-        }
-        catch {
+    }
 
-        }
+    try {
+        const try_raw = getMoviesFromJson(local_OCM_Favorites);
+        return try_raw ? JSON.parse(try_raw) : [];
+    } catch {
         return [];
     }
 }
@@ -171,7 +172,7 @@ function getFavorites() {
 
 
 function saveFavorites(favorites) {
-    saveMoviesToJson(favorites, local_OCM_Favorites)
+    saveMoviesToJson(favorites, local_OCM_Favorites);
     localStorage.setItem(favorit_Key, JSON.stringify(favorites));
 }
 
@@ -202,15 +203,16 @@ function toggleFavoriteMovie(movie) {
 function getRecentlyViewed() {
     try {
         const raw = localStorage.getItem(recent_Key);
-        return raw ? JSON.parse(raw) : [];
+        if (raw) {
+            return JSON.parse(raw);
+        }
     } catch {
-        try {
-            const try_raw = getMoviesFromJson(local_OCM_Recent);
-            return try_raw ? JSON.parse(try_raw) : [];
-        }
-        catch {
+    }
 
-        }
+    try {
+        const try_raw = getMoviesFromJson(local_OCM_Recent);
+        return try_raw ? JSON.parse(try_raw) : [];
+    } catch {
         return [];
     }
 }
@@ -260,7 +262,7 @@ async function fetchMovies({ page = 1, query = "", append = false } = {}) {
     try {
         const trimmedQuery = query.trim();
         const endpoint = trimmedQuery.length >= 2
-            ? `${base_URL}/search/movie?api_key=${api_Key}&language=en-US&query=${trimmedQuery}&page=${page}`
+            ? `${base_URL}/search/movie?api_key=${api_Key}&language=en-US&query=${encodeURIComponent(trimmedQuery)}&page=${page}`
             : `${base_URL}/movie/popular?api_key=${api_Key}&language=en-US&page=${page}`;
 
         const response = await fetch(endpoint);
@@ -280,10 +282,9 @@ async function fetchMovies({ page = 1, query = "", append = false } = {}) {
         console.error("Movie fetch error:", err);
 
         try {
-            const localRes = getMoviesFromJson(local_OCM_Favorites);
-            if (localRes.ok) {
-                const localData = await localRes.json();
-
+            const rawJson = getMoviesFromJson(local_OCM_Favorites);
+            const localData = rawJson ? JSON.parse(rawJson) : null;
+            if (localData) {
                 const items = Array.isArray(localData) ? localData : (localData.results || []);
                 allMovies = items.map(item => new Movie(item));
                 setStatus("Showing local movies.json data (API unavailable or key missing).", "empty");
@@ -315,7 +316,7 @@ function getFilteredMovies() {
             !selectedGenre ||
             (Array.isArray(movie.genreIds) && movie.genreIds.map(String).includes(selectedGenre)) ||
             movie.genre.toLowerCase().includes(selectedGenre.toLowerCase());
-            
+
         return matchesSearch && matchesGenre;
     });
     if (sortMode === "rating-desc") {
@@ -404,7 +405,8 @@ function createMovieCard(movie) {
 
         const movieToAdd =
             allMovies.find(m => String(m.id) === String(movie.id)) ||
-            getFavorites().find(m => String(m.id) === String(movie.id));
+            getFavorites().find(m => String(m.id) === String(movie.id)) ||
+            movie;
 
         clearTimeout(setTimeOut_statusBanner);
 
@@ -761,7 +763,8 @@ dialogFavBtn.addEventListener("click", () => {
     const fav = isFavoriteMovie(activeModalMovie.id);
     const movieToAdd =
         allMovies.find(m => String(m.id) === String(activeModalMovie.id)) ||
-        getFavorites().find(m => String(m.id) === String(activeModalMovie.id));
+        getFavorites().find(m => String(m.id) === String(activeModalMovie.id)) ||
+        activeModalMovie;
 
     clearTimeout(setTimeOut_statusBanner);
 
@@ -865,6 +868,10 @@ function getMoviesFromJson(local_URL) {
     xhr.open("GET", local_URL, false);
     xhr.send();
 
+    if (xhr.status < 200 || xhr.status >= 300) {
+        throw new Error(`HTTP ${xhr.status}`);
+    }
+
     const data = JSON.parse(xhr.responseText);
-    return JSON.stringify(data.list);
+    return JSON.stringify(data.list ?? []);
 }
