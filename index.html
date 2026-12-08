@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Cinema Portal</title>
+    <link rel="icon" type="image/png" href="./titleImage/image_763de738.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <div>
+                <h1>Online Cinema Portal</h1>
+                <p>Explore movies, filter by genre, inspect details & manage favorites</p>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" id="view-all-btn" class="primary-btn active-view">
+                    All Movies
+                </button>
+                <button type="button" id="view-fav-btn" class="secondary-btn">
+                    Favorites (<span id="fav-count">0</span>)
+                </button>
+
+            </div>
+        </header>
+
+        <section class="controls-bar">
+            <form id="search-form" class="search-box">
+                <input type="search" id="search-input" name="query" placeholder="Search movie by title (min 2 chars)..."
+                    autocomplete="off" />
+                <button type="submit" id="search-btn" class="primary-btn">Search</button>
+                <button type="button" id="clear-search-btn" class="ghost-btn">Reset</button>
+            </form>
+
+            <div class="filter-group">
+                <label for="genre-filter">
+                    Genre
+                    <select id="genre-filter" name="genre">
+                        <option value="">All Genres</option>
+                        <option value="28">Action</option>
+                        <option value="12">Adventure</option>
+                        <option value="16">Animation</option>
+                        <option value="35">Comedy</option>
+                        <option value="80">Crime</option>
+                        <option value="99">Documentary</option>
+                        <option value="18">Drama</option>
+                        <option value="10751">Family</option>
+                        <option value="14">Fantasy</option>
+                        <option value="36">History</option>
+                        <option value="27">Horror</option>
+                        <option value="10402">Music</option>
+                        <option value="9648">Mystery</option>
+                        <option value="10749">Romance</option>
+                        <option value="878">Science Fiction</option>
+                        <option value="10770">TV Movie</option>
+                        <option value="53">Thriller</option>
+                        <option value="10752">War</option>
+                        <option value="37">Western</option>
+                        <option value="10759">Action & Adventure</option>
+                        <option value="10762">Kids</option>
+                        <option value="1076">News</option>
+                        <option value="10764">Reality</option>
+                        <option value="10765">Sci-Fi & Fantasy</option>
+                        <option value="10766">Soap</option>
+                        <option value="10767">Talk</option>
+                        <option value="10768">War & Politics</option>
+                    </select>
+                </label>
+
+                <label for="sort-select">
+                    Sort by Rating
+                    <select id="sort-select" name="sort">
+                        <option value="default">Default</option>
+                        <option value="rating-desc">Rating: High to Low</option>
+                        <option value="rating-asc">Rating: Low to High</option>
+                        <option value="Latest">Date: New to old</option>
+                        <option value="Oldest">Date: Old to new</option>
+                    </select>
+                </label>
+            </div>
+        </section>
+
+        <section id="status-banner" class="status-banner" aria-live="polite" hidden></section>
+
+        <section class="catalog-section">
+            <div class="section-heading">
+                <h2 id="section-title">Popular Movies</h2>
+                <span id="results-count" class="muted-text"></span>
+            </div>
+            <div id="movies-grid" class="movies-grid"></div>
+        </section>
+        <br>
+        <button type="button" id="load-more-btn" class="ghost-btn">
+            + Load More
+        </button>
+        <section id="recent-section" class="recent-section" hidden>
+            <div class="section-heading">
+                <h2>Recently Viewed</h2>
+                <button type="button" id="clear-recent-btn" class="ghost-btn small-btn">Clear</button>
+            </div>
+            <div id="recent-list" class="recent-list"></div>
+        </section>
+
+    </main>
+    <div id="hover-preview" class="hover-preview" hidden>
+        <h3 id="preview-title"></h3>
+        <div class="preview-meta">
+            <span class="preview-rating">⭐ <span id="preview-rating"></span></span>
+            <span>•</span>
+            <span id="preview-votes"></span>
+        </div>
+
+        <div class="preview-block">
+            <h4>Overview</h4>
+            <p id="preview-overview"></p>
+        </div>
+
+        <div class="preview-block">
+            <h4>Genres</h4>
+            <p id="preview-genres"></p>
+        </div>
+
+        <div class="preview-block">
+            <h4>Category</h4>
+            <p id="preview-category">Movies</p>
+        </div>
+    </div>
+
+    <dialog id="movie-dialog">
+        <div class="dialog-top">
+            <h2 id="dialog-title">Movie Details</h2>
+            <button type="button" id="close-dialog-btn" class="ghost-btn" aria-label="Close modal">✕</button>
+        </div>
+
+        <div id="dialog-body" class="dialog-body">
+            <img id="dialog-poster" class="dialog-poster" alt="" />
+            <div class="dialog-info">
+                <p><strong>Date:</strong> <span id="dialog-date"></span></p>
+                <p><strong>Rating:</strong> ⭐ <span id="dialog-rating"></span> (<span id="dialog-votes"></span> votes)
+                </p>
+                <p><strong>Genres:</strong> <span id="dialog-genres"></span></p>
+                <div class="dialog-overview-box">
+                    <strong>Overview:</strong>
+                    <p id="dialog-description"></p>
+                </div>
+
+                <div id="trailer-box" class="trailer-box" hidden>
+                    <div class="trailer-wrapper">
+                        <iframe id="trailer-player" title="Movie Trailer"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen></iframe>
+                    </div>
+                    <a id="trailer-external-link" href="#" target="_blank" rel="noopener noreferrer"
+                        class="trailer-external">
+                        Open on YouTube if embed is blocked ↗
+                    </a>
+                </div>
+
+                <div class="dialog-actions">
+                    <button type="button" id="dialog-fav-btn" class="fav-btn">♡ Add to Favorites</button>
+                    <button type="button" id="dialog-close-btn" class="ghost-btn">Close</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <template id="movie-template">
+        <article class="movie-card" draggable="true">
+            <div class="poster-wrapper">
+                <img class="movie-poster" alt="" loading="lazy" />
+                <button type="button" class="card-fav-btn" aria-label="Toggle favorite" title="Add to Favorites">
+                    ♡
+                </button>
+                <div class="poster-overlay">
+                    <span class="movie-date"></span>
+                    <span class="movie-votes">💬 0</span>
+                    <span class="movie-rating">⭐ 0.0</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h3 class="movie-title"></h3>
+                <p class="movie-genre"></p>
+            </div>
+        </article>
+
+    </template>
+
+    <template id="recent-template">
+        <button type="button" class="recent-chip"></button>
+    </template>
+
+    <script src="index.js"></script>
+</body>
+
+</html>
